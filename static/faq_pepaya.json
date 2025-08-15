@@ -1,0 +1,50 @@
+[
+  {
+    "q": "Apa itu penyakit blackspot?",
+    "a": "Blackspot adalah penyakit yang menyerang daun pepaya dan ditandai oleh bercak hitam kecil yang berkembang menjadi lubang. Biasanya muncul pada daun yang lebih tua dan menyebar jika tidak ditangani."
+  },
+  {
+    "q": "Ciri-ciri daun pepaya yang sehat?",
+    "a": "Daun sehat memiliki warna hijau merata, permukaan halus, tidak ada bercak, lubang, atau gejala keriting. Pertumbuhan daunnya juga normal dan simetris."
+  },
+  {
+    "q": "Apa penyebab daun pepaya keriting?",
+    "a": "Daun pepaya keriting bisa disebabkan oleh infeksi virus seperti papaya ringspot virus (PRSV) atau hama seperti kutu kebul dan thrips. Gejalanya termasuk daun mengecil dan menggulung."
+  },
+  {
+    "q": "Apa itu penyakit antraknosa?",
+    "a": "Antraknosa adalah penyakit akibat jamur Colletotrichum yang menyebabkan bercak coklat atau kehitaman pada daun pepaya. Jika parah, bisa menyebabkan daun mengering dan rontok."
+  },
+  {
+    "q": "Bagaimana cara mencegah penyakit daun pada pepaya?",
+    "a": "Gunakan benih sehat, hindari genangan air, semprotkan fungisida organik, dan periksa rutin kondisi daun. Jaga jarak tanam agar sirkulasi udara baik."
+  },
+  {
+    "q": "Apa yang dilakukan jika daun pepaya mulai menguning?",
+    "a": "Daun menguning bisa disebabkan kekurangan nitrogen, overwatering, atau awal infeksi. Segera identifikasi penyebab dan sesuaikan perawatan atau beri pupuk yang sesuai."
+  },
+  {
+    "q": "Apakah penyakit daun pepaya menular ke tanaman lain?",
+    "a": "Beberapa penyakit seperti virus dan jamur bisa menyebar melalui angin, air hujan, atau alat pertanian. Sebaiknya isolasi tanaman yang terinfeksi."
+  },
+  {
+    "q": "Apakah daun pepaya bisa pulih dari blackspot?",
+    "a": "Jika infeksi ringan dan segera diobati dengan fungisida, pertumbuhan daun baru bisa kembali normal. Namun daun yang sudah berlubang tidak bisa dipulihkan."
+  },
+  {
+    "q": "Website ini untuk apa?",
+    "a": "Website ini dibuat untuk membantu petani dan pengguna umum mendeteksi penyakit pada daun pepaya menggunakan citra gambar. Selain itu, tersedia juga chatbot dan informasi penyakit."
+  },
+  {
+    "q": "Bagaimana cara kerja aplikasi ini?",
+    "a": "Aplikasi ini bekerja dengan menganalisis gambar daun pepaya menggunakan model pembelajaran mesin. Fitur-fitur gambar diekstraksi menggunakan EfficientNet, lalu diklasifikasi dengan model K-Nearest Neighbors (KNN)."
+  },
+  {
+    "q": "Siapa yang membuat website ini?",
+    "a": "Website ini dikembangkan oleh seorang pengembang dengan tujuan edukasi dan penelitian dalam bidang pertanian digital dan kecerdasan buatan."
+  },
+  {
+    "q": "Apakah sistem ini bisa digunakan untuk tanaman lain?",
+    "a": "Saat ini sistem hanya dilatih untuk daun pepaya. Untuk mendukung tanaman lain, perlu dilakukan pelatihan ulang dengan dataset yang sesuai."
+  }
+]

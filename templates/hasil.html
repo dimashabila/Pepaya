@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hasil Deteksi Penyakit</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white font-sans h-screen overflow-hidden">
+
+  <header class="bg-green-200 px-6 py-4 shadow">
+    <h1 class="text-green-900 text-2xl font-bold">DETEKSI PENYAKIT DAUN PEPAYA</h1>
+  </header>
+
+  <main class="flex h-[calc(100vh-72px)] items-center justify-center px-10 relative">
+    <div class="flex flex-col md:flex-row items-center gap-12">
+      <div class="w-[320px] h-[240px] bg-gray-200 rounded shadow overflow-hidden">
+        <img src="{{ url_for('static', filename=preview_path) }}"
+             alt="Preview Gambar" class="w-full h-full object-cover" />
+      </div>
+
+      <div class="max-w-lg text-left">
+        <h2 class="text-3xl font-bold text-gray-900 mb-4">Hasil Deteksi</h2>
+        <p class="text-gray-700 text-xl">
+          <span class="font-semibold">Jenis Penyakit:</span> {{ prediction }}
+        </p>
+        <p class="text-gray-700 mt-4">
+          <span class="font-semibold">Deskripsi:</span><br> {{ description }}
+        </p>          
+        <a href="/predict" class="mt-8 inline-block bg-green-600 hover:bg-green-700 text-white py-2 px-6 rounded-md transition">
+          Deteksi Ulang
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- TOGGLE CHAT BUTTON -->
+  <button id="toggle-chatbot" class="fixed bottom-4 right-4 z-50 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-full shadow-lg">
+    💬 Chatbot
+  </button>
+
+  <!-- CHATBOT GEMINI -->
+  <div id="chatbot" class="fixed bottom-16 right-4 w-full md:w-[24rem] h-[30rem] bg-white border border-green-400 shadow-xl rounded-xl flex flex-col z-50 hidden">
+    <div class="bg-green-500 text-white px-4 py-2 rounded-t-xl flex justify-between items-center">
+      <strong>PepaBot</strong>
+      <button id="minimize-chatbot" class="text-white text-xl leading-none">&times;</button>
+    </div>
+    <div id="chat-box" class="flex-1 overflow-y-auto p-4 space-y-2 text-sm text-gray-800 bg-gray-50"></div>
+    <div class="p-2 border-t bg-gray-100">
+      <form id="chat-form" class="flex">
+        <input type="text" id="user-input" placeholder="Tanyakan sesuatu..." required
+               class="flex-1 p-2 rounded-l border border-gray-300 focus:outline-none" />
+        <button type="submit" class="bg-green-500 text-white px-4 rounded-r hover:bg-green-600">Kirim</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SCRIPT CHATBOT -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('chat-form');
+      const input = document.getElementById('user-input');
+      const chatBox = document.getElementById('chat-box');
+      const chatbot = document.getElementById('chatbot');
+      const toggleBtn = document.getElementById('toggle-chatbot');
+      const minimizeBtn = document.getElementById('minimize-chatbot');
+
+      chatBox.innerHTML += `<div class="flex justify-start"><div class="bg-green-100 text-green-900 px-4 py-2 rounded-lg shadow max-w-[80%] whitespace-pre-wrap"><strong>Bot:</strong> Halo! Saya siap membantu deteksi dan informasi penyakit daun pepaya. Silakan tanyakan apa saja. 🌿</div></div>`;
+
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const userMessage = input.value.trim();
+        if (!userMessage) return;
+
+        chatBox.innerHTML += `
+        <div class="flex justify-end">
+          <div class="bg-green-600 text-white px-4 py-2 rounded-lg shadow max-w-[80%]">
+            ${userMessage}
+          </div>
+        </div>`;
+
+        input.value = '';
+
+        try {
+          const res = await fetch('/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: userMessage })
+          });
+          const data = await res.json();
+
+          const cleanedReply = data.reply
+            .trim()
+            .split('\n')
+            .map(line => line.trim())
+            .filter(line => line.length > 0)
+            .map((line, index, arr) => {
+              // Kalau baris adalah bullet point dengan titik dua
+              if (/^\*\s+.+:/.test(line)) {
+                return '<br><strong>• ' + line.replace(/^\*\s+/, '') + '</strong>';
+              }
+              // Kalau baris bukan bullet tapi menjelaskan (paragraf penjelas lanjut)
+              else {
+                return line;
+              }
+            })
+            .join('<br>');
+
+            chatBox.innerHTML += `<div class="flex justify-start"><div class="bg-green-100 text-green-900 px-4 py-2 rounded-lg shadow max-w-[80%] whitespace-normal">${cleanedReply}</div></div>`;
+
+          chatBox.scrollTop = chatBox.scrollHeight;
+        } catch (err) {
+          chatBox.innerHTML += `<div class="text-red-500">Gagal mendapatkan balasan dari server.</div>`;
+        }
+      });
+
+      toggleBtn.addEventListener('click', () => {
+        chatbot.classList.remove('hidden');
+        toggleBtn.classList.add('hidden');
+      });
+
+      minimizeBtn.addEventListener('click', () => {
+        chatbot.classList.add('hidden');
+        toggleBtn.classList.remove('hidden');
+      });
+    });
+  </script>
+
+</body>
+</html>

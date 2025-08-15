@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Pilih Gambar - Deteksi Penyakit Daun Pepaya</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-image: url("{{ url_for('static', filename='bg_predict_pepaya.jpg') }}");
+      background-size: cover;
+      background-position: center 20%;
+      background-repeat: no-repeat;
+    }
+  </style>
+</head>
+<body class="h-screen font-sans flex flex-col relative">
+
+  <header class="bg-green-200 px-6 py-4">
+    <h1 class="text-green-900 text-2xl font-bold">
+      <a href="/" class="hover:underline">DETEKSI PENYAKIT DAUN PEPAYA</a>
+    </h1>
+  </header>  
+
+  <main class="flex-grow flex flex-col items-center justify-center gap-6">
+    <div id="loading" class="hidden flex flex-col items-center justify-center text-white">
+      <svg class="animate-spin h-8 w-8 text-white mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+      </svg>
+      <span class="text-sm">Sedang memproses gambar...</span>
+    </div>      
+
+    <form id="uploadForm" action="/predict" method="POST" enctype="multipart/form-data" class="flex flex-col items-center gap-4">
+      <input id="fileInput" name="file" type="file" accept="image/*" class="hidden">
+
+      <button type="button" id="btnWebcam"
+              class="bg-white text-black font-semibold px-8 py-2 rounded shadow hover:bg-gray-100 transition">
+        Gunakan Kamera
+      </button>
+
+      <span class="text-white font-medium">Atau</span>
+
+      <button type="button" id="btnFile"
+              class="bg-white text-black font-semibold px-8 py-2 rounded shadow hover:bg-gray-100 transition">
+        Pilih dari Galeri
+      </button>
+
+      <video id="video" class="w-[28rem] h-[21rem] rounded-xl shadow-lg hidden border-4 border-white" autoplay></video>
+      <button type="button" id="snapBtn" class="bg-green-600 text-white px-6 py-2 rounded hidden">Kirim Gambar</button>
+      <canvas id="canvas" class="hidden"></canvas>
+    </form>
+  </main>
+
+  <!-- TOGGLE CHAT BUTTON -->
+  <button id="toggle-chatbot" class="fixed bottom-4 right-4 z-50 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-full shadow-lg">
+    💬 Chatbot
+  </button>
+
+  <!-- CHATBOT WINDOW -->
+  <div id="chatbot" class="fixed bottom-16 right-4 w-full md:w-[24rem] h-[30rem] bg-white border border-green-400 shadow-xl rounded-xl flex flex-col z-50 hidden">
+    <div class="bg-green-500 text-white px-4 py-2 rounded-t-xl flex justify-between items-center">
+      <strong>PepaBot</strong>
+      <button id="minimize-chatbot" class="text-white text-xl leading-none">&times;</button>
+    </div>
+    <div id="chat-box" class="flex-1 overflow-y-auto p-4 space-y-2 text-sm text-gray-800 bg-gray-50"></div>
+    <div class="p-2 border-t bg-gray-100">
+      <form id="chat-form" class="flex">
+        <input type="text" id="user-input" placeholder="Tanyakan sesuatu..." required
+               class="flex-1 p-2 rounded-l border border-gray-300 focus:outline-none" />
+        <button type="submit" class="bg-green-500 text-white px-4 rounded-r hover:bg-green-600">Kirim</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SCRIPT -->
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const btnWebcam = document.getElementById("btnWebcam");
+    const btnFile = document.getElementById("btnFile");
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const snapBtn = document.getElementById("snapBtn");
+
+    btnFile.onclick = () => fileInput.click();
+
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files.length > 0) {
+        document.getElementById("loading").classList.remove("hidden");
+        const form = document.getElementById("uploadForm");
+        const formData = new FormData(form);
+
+        fetch('/predict', {
+          method: 'POST',
+          body: formData
+        })
+        .then(response => response.text())
+        .then(html => {
+          document.open();
+          document.write(html);
+          document.close();
+        })
+        .catch(err => alert("Gagal mengirim gambar: " + err));
+      }
+    });
+
+    btnWebcam.onclick = () => {
+      video.classList.remove("hidden");
+      snapBtn.classList.remove("hidden");
+
+      navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => video.srcObject = stream)
+        .catch(err => alert("Gagal membuka kamera: " + err));
+    };
+
+    snapBtn.onclick = () => {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+
+      canvas.toBlob(blob => {
+        const file = new File([blob], "snapshot.jpg", { type: "image/jpeg" });
+        const formData = new FormData();
+        formData.append('file', file);
+
+        document.getElementById("loading").classList.remove("hidden");
+
+        fetch('/predict', {
+          method: 'POST',
+          body: formData
+        })
+        .then(response => response.text())
+        .then(html => {
+          document.open();
+          document.write(html);
+          document.close();
+        })
+        .catch(err => alert("Gagal mengirim gambar: " + err));
+      }, 'image/jpeg', 0.95);
+    };
+
+    // CHATBOT
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('chat-form');
+      const input = document.getElementById('user-input');
+      const chatBox = document.getElementById('chat-box');
+      const chatbot = document.getElementById('chatbot');
+      const toggleBtn = document.getElementById('toggle-chatbot');
+      const minimizeBtn = document.getElementById('minimize-chatbot');
+
+      chatBox.innerHTML += `<div class="flex justify-start"><div class="bg-green-100 text-green-900 px-4 py-2 rounded-lg shadow max-w-[80%] whitespace-pre-wrap"><strong>Bot:</strong> Halo! Saya siap membantu deteksi dan informasi penyakit daun pepaya. Silakan tanyakan apa saja. 🌿</div></div>`;
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const userMessage = input.value.trim();
+        if (!userMessage) return;
+
+        chatBox.innerHTML += `
+        <div class="flex justify-end">
+          <div class="bg-green-600 text-white px-4 py-2 rounded-lg shadow max-w-[80%]">
+            ${userMessage}
+          </div>
+        </div>`;
+
+        input.value = '';
+
+        try {
+          const res = await fetch('/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: userMessage })
+          });
+          const data = await res.json();
+
+          const cleanedReply = data.reply
+            .trim()
+            .split('\n')
+            .map(line => line.trim())
+            .filter(line => line.length > 0)
+            .map((line, index, arr) => {
+              // Kalau baris adalah bullet point dengan titik dua
+              if (/^\*\s+.+:/.test(line)) {
+                return '<br><strong>• ' + line.replace(/^\*\s+/, '') + '</strong>';
+              }
+              // Kalau baris bukan bullet tapi menjelaskan (paragraf penjelas lanjut)
+              else {
+                return line;
+              }
+            })
+            .join('<br>');
+
+            chatBox.innerHTML += `<div class="flex justify-start"><div class="bg-green-100 text-green-900 px-4 py-2 rounded-lg shadow max-w-[80%] whitespace-normal">${cleanedReply}</div></div>`;
+
+          chatBox.scrollTop = chatBox.scrollHeight;
+        } catch {
+          chatBox.innerHTML += `<div class="text-red-500">Gagal mendapatkan balasan dari server.</div>`;
+        }
+      });
+
+      toggleBtn.addEventListener('click', () => {
+        chatbot.classList.remove('hidden');
+        toggleBtn.classList.add('hidden');
+      });
+
+      minimizeBtn.addEventListener('click', () => {
+        chatbot.classList.add('hidden');
+        toggleBtn.classList.remove('hidden');
+      });
+    });
+  </script>
+
+  {% if last_error %}
+  <script>
+    window.onload = () => alert("{{ last_error }}");
+  </script>
+  {% endif %}
+
+</body>
+</html>
+
